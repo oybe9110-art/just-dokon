@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aksessuar do‘koni</title>
+<meta name="claude:search" content="Just: telefon va aksessuarlar onlayn do‘koni namunasi, Telegram mini app uslubida. Mahsulotlar katalogi, kategoriyalar, savatcha va buyurtma shakli bor.">
+<style>
+:root{color-scheme:light;--bg:#f1f7f4;--card:#fff;--ink:#0d2b22;--mute:#557068;--acc:#08765a;--on:#fff;--tile:#d8ece3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0b1713;--card:#13261f;--ink:#ecf7f2;--mute:#94b3a7;--acc:#3ddc9f;--on:#06231a;--tile:#1d382e}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b1713;--card:#13261f;--ink:#ecf7f2;--mute:#94b3a7;--acc:#3ddc9f;--on:#06231a;--tile:#1d382e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,sans-serif}
+main{max-width:460px;margin:auto;padding:16px 14px 96px}
+h1{margin:0 0 12px;font-size:24px}
+button,input{font:inherit;color:inherit}
+button{border:0;border-radius:10px;padding:10px 14px;background:var(--card);cursor:pointer}
+.main{background:var(--acc);color:var(--on);font-weight:600}
+#cats{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px}
+#cats button{white-space:nowrap}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.p{background:var(--card);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.pic{aspect-ratio:1;border-radius:10px;background:var(--tile);display:grid;place-items:center;font-size:52px}
+.price{font-weight:700}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card);padding:10px;border-radius:12px;margin-bottom:8px}
+input{width:100%;padding:12px;border:1px solid var(--tile);border-radius:10px;background:var(--card);margin-bottom:8px}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg)}
+#bar button{display:block;width:100%;max-width:432px;margin:auto}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="bar"><button class="main" id="go"></button></div>
+<script>
+const P=[["📱","Smartfon 128 GB",2200000,"Telefonlar"],["🔌","USB Type-C kabel",30000,"USB kabellar"],["🎧","Simsiz quloqchin",149000,"Quloqchinlar"],["⚡","Simli zaryadchik 25W",89000,"Simli zaryadchik"],["🔋","Simsiz zaryadchik 15W",120000,"Simsiz zaryadchik"],["🛡️","Silikon g‘ilof",45000,"G‘iloflar"]];
+const cart={};let cat="Hammasi",view="shop";
+const app=document.getElementById("app"),go=document.getElementById("go");
+const som=n=>n.toLocaleString("ru-RU")+" so‘m";
+const total=()=>P.reduce((s,p,i)=>s+p[2]*(cart[i]||0),0);
+function draw(){
+ if(view==="shop"){
+  app.innerHTML=`<h1>Just</h1><div id="cats">${["Hammasi","Telefonlar","USB kabellar","Quloqchinlar","Simli zaryadchik","Simsiz zaryadchik","G‘iloflar"].map(c=>`<button data-c="${c}" class="${c===cat?"main":""}">${c}</button>`).join("")}</div><div class="grid">${P.map((p,i)=>cat!=="Hammasi"&&p[3]!==cat?"":`<div class="p"><div class="pic">${p[0]}</div><div>${p[1]}</div><div class="price">${som(p[2])}</div><button data-add="${i}">${cart[i]?"Savatda: "+cart[i]:"Savatga qo‘shish"}</button></div>`).join("")}</div>`;
+  go.textContent=total()?"Savatni ko‘rish, "+som(total()):"Savat bo‘sh";
+ }else if(view==="cart"){
+  app.innerHTML=`<h1>Savat</h1><button data-back>Do‘konga qaytish</button><p></p>${P.map((p,i)=>cart[i]?`<div class="row"><div>${p[1]}<br><b>${som(p[2]*cart[i])}</b></div><div><button data-sub="${i}" aria-label="Kamaytirish">−</button> ${cart[i]} <button data-add="${i}" aria-label="Ko‘paytirish">+</button></div></div>`:"").join("")}<input id="n" placeholder="Ismingiz"><input id="t" type="tel" placeholder="Telefon raqamingiz"><input id="m" placeholder="Manzil"><p id="err" role="alert"></p>`;
+  go.textContent="Buyurtma berish, "+som(total());
+ }else{
+  app.innerHTML="<h1>Buyurtma qabul qilindi</h1><p>Bu namuna, shuning uchun buyurtma hech qayerga yuborilmadi.</p>";
+  go.textContent="Do‘konga qaytish";
+ }
+}
+app.onclick=e=>{const d=e.target.dataset;
+ if(d.c)cat=d.c;else if(d.add)cart[d.add]=(cart[d.add]||0)+1;else if(d.sub){cart[d.sub]--;if(!total())view="shop"}else if("back" in d)view="shop";else return;
+ draw()};
+go.onclick=()=>{
+ if(view==="shop"){if(total())view="cart"}
+ else if(view==="cart"){if(["n","t","m"].some(i=>!document.getElementById(i).value.trim())){document.getElementById("err").textContent="Ism, telefon va manzilni to‘ldiring.";return}view="done"}
+ else{for(const k in cart)delete cart[k];view="shop"}
+ draw()};
+draw();
+</script>
+</body>
+</html>
