@@ -45,16 +45,23 @@ function draw(){
   app.innerHTML=`<h1>Savat</h1><button data-back>Do‘konga qaytish</button><p></p>${P.map((p,i)=>cart[i]?`<div class="row"><div>${p[1]}<br><b>${som(p[2]*cart[i])}</b></div><div><button data-sub="${i}" aria-label="Kamaytirish">−</button> ${cart[i]} <button data-add="${i}" aria-label="Ko‘paytirish">+</button></div></div>`:"").join("")}<input id="n" placeholder="Ismingiz"><input id="t" type="tel" placeholder="Telefon raqamingiz"><input id="m" placeholder="Manzil"><p id="err" role="alert"></p>`;
   go.textContent="Buyurtma berish, "+som(total());
  }else{
-  app.innerHTML="<h1>Buyurtma qabul qilindi</h1><p>Bu namuna, shuning uchun buyurtma hech qayerga yuborilmadi.</p>";
+  app.innerHTML="<h1>Buyurtma yuborildi</h1><p>Tez orada siz bilan bog‘lanamiz.</p>";
   go.textContent="Do‘konga qaytish";
  }
 }
 app.onclick=e=>{const d=e.target.dataset;
  if(d.c)cat=d.c;else if(d.add)cart[d.add]=(cart[d.add]||0)+1;else if(d.sub){cart[d.sub]--;if(!total())view="shop"}else if("back" in d)view="shop";else return;
  draw()};
-go.onclick=()=>{
+const URL_ORDER="https://script.google.com/macros/s/AKfycbxZxx847G8GVbfl8jw2t99dOsUJIJBm9wzX-9ePEQS3fDwTEVW1naOaxB5HMOc5zodN7Q/exec";
+go.onclick=async()=>{
  if(view==="shop"){if(total())view="cart"}
- else if(view==="cart"){if(["n","t","m"].some(i=>!document.getElementById(i).value.trim())){document.getElementById("err").textContent="Ism, telefon va manzilni to‘ldiring.";return}view="done"}
+ else if(view==="cart"){if(["n","t","m"].some(i=>!document.getElementById(i).value.trim())){document.getElementById("err").textContent="Ism, telefon va manzilni to‘ldiring.";return}
+  const v=i=>document.getElementById(i).value.trim();
+  const text=["Yangi buyurtma","Ism: "+v("n"),"Telefon: "+v("t"),"Manzil: "+v("m"),"",...P.map((p,i)=>cart[i]?p[1]+" x "+cart[i]+" = "+som(p[2]*cart[i]):"").filter(Boolean),"","Jami: "+som(total())].join("\n");
+  go.disabled=true;go.textContent="Yuborilmoqda…";
+  try{await fetch(URL_ORDER,{method:"POST",mode:"no-cors",body:text})}
+  catch(e){go.disabled=false;go.textContent="Qayta yuborish";document.getElementById("err").textContent="Yuborilmadi. Internetni tekshirib, qayta urinib ko‘ring.";return}
+  go.disabled=false;view="done"}
  else{for(const k in cart)delete cart[k];view="shop"}
  draw()};
 draw();
